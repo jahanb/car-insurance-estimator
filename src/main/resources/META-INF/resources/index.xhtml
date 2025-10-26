@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<h:head>
+    <title>Car Insurance Estimator</title>
+    <style>
+        .wizard-content {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .result-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        /* Improve scroll performance */
+        * {
+            touch-action: pan-y;
+        }
+        /* Markdown styling */
+        .gemini-response h1 {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .gemini-response h2 {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            color: #34495e;
+        }
+        .gemini-response h3 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .gemini-response strong {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .gemini-response ul, .gemini-response ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        .gemini-response li {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+        .gemini-response p {
+            margin: 10px 0;
+            line-height: 1.7;
+        }
+        .gemini-response code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .gemini-response pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .success-header {
+            color: #28a745;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <h:form id="mainForm">
+        <p:growl id="messages" showDetail="true" life="5000"/>
+
+        <!-- Wizard Section -->
+        <p:panel header="Car Insurance Estimator - Germany" style="margin: 20px;" rendered="#{not insuranceWizardBean.completed}">
+            <p:wizard flowListener="#{insuranceWizardBean.onFlowProcess}"
+                      showStepStatus="true"
+                      showNavBar="true">
+
+                <!-- Step 1: Car Details -->
+                <p:tab id="carDetails" title="Car Details">
+                    <p:panel header="🚗 Vehicle Information">
+                        <h:panelGrid columns="2" columnClasses="label,value" styleClass="wizard-content">
+
+                            <h:outputLabel value="Make:"/>
+                            <p:inputText id="make" value="#{insuranceWizardBean.request.make}"
+                                         required="true" requiredMessage="Make is required"
+                                         placeholder="e.g., Volkswagen, BMW, Mercedes"/>
+
+                            <h:outputLabel value="Model:"/>
+                            <p:inputText id="model" value="#{insuranceWizardBean.request.model}"
+                                         required="true" requiredMessage="Model is required"
+                                         placeholder="e.g., Golf, 3er, C-Klasse"/>
+
+                            <h:outputLabel value="Year:"/>
+                            <p:inputNumber id="year" value="#{insuranceWizardBean.request.year}"
+                                           decimalPlaces="0" required="true"
+                                           minValue="1950" maxValue="2025"
+                                           placeholder="e.g., 2020"/>
+
+                            <h:outputLabel value="Engine Size/Power:"/>
+                            <p:inputText id="engineSize" value="#{insuranceWizardBean.request.engineSize}"
+                                         placeholder="e.g., 1.5 TSI 110kW or 150 PS"/>
+
+                            <h:outputLabel value="Fuel Type:"/>
+                            <p:selectOneMenu id="fuelType" value="#{insuranceWizardBean.request.fuelType}">
+                                <f:selectItem itemLabel="Select..." itemValue=""/>
+                                <f:selectItem itemLabel="Petrol (Benzin)" itemValue="Petrol"/>
+                                <f:selectItem itemLabel="Diesel" itemValue="Diesel"/>
+                                <f:selectItem itemLabel="Hybrid" itemValue="Hybrid"/>
+                                <f:selectItem itemLabel="Electric (Elektro)" itemValue="Electric"/>
+                            </p:selectOneMenu>
+
+                            <h:outputLabel value="Car Value (€):"/>
+                            <p:inputNumber id="carValue" value="#{insuranceWizardBean.request.carValue}"
+                                           decimalPlaces="0" required="true"
+                                           minValue="0" maxValue="1000000"
+                                           thousandSeparator="." decimalSeparator=","
+                                           placeholder="e.g., 25000"/>
+                        </h:panelGrid>
+                    </p:panel>
+                </p:tab>
+
+                <!-- Step 2: Driver Details -->
+                <p:tab id="driverDetails" title="Driver Details">
+                    <p:panel header="👤 Driver Information">
+                        <h:panelGrid columns="2" columnClasses="label,value" styleClass="wizard-content">
+
+                            <h:outputLabel value="Age:"/>
+                            <p:inputNumber id="age" value="#{insuranceWizardBean.request.driverAge}"
+                                           decimalPlaces="0" required="true"
+                                           minValue="18" maxValue="100"/>
+
+                            <h:outputLabel value="Gender:"/>
+                            <p:selectOneMenu id="gender" value="#{insuranceWizardBean.request.gender}">
+                                <f:selectItem itemLabel="Select..." itemValue=""/>
+                                <f:selectItem itemLabel="Male" itemValue="Male"/>
+                                <f:selectItem itemLabel="Female" itemValue="Female"/>
+                                <f:selectItem itemLabel="Other" itemValue="Other"/>
+                            </p:selectOneMenu>
+
+                            <h:outputLabel value="License Years:"/>
+                            <p:inputNumber id="licenseYears" value="#{insuranceWizardBean.request.licenseYears}"
+                                           decimalPlaces="0" required="true"
+                                           minValue="0" maxValue="80"/>
+
+                            <h:outputLabel value="No-Claims Bonus (SF-Klasse):"/>
+                            <p:inputText id="noClaimsBonus" value="#{insuranceWizardBean.request.noClaimsBonus}"
+                                         placeholder="e.g., SF 5"/>
+
+                            <h:outputLabel value="Primary Use:"/>
+                            <p:selectOneMenu id="primaryUse" value="#{insuranceWizardBean.request.primaryUse}">
+                                <f:selectItem itemLabel="Select..." itemValue=""/>
+                                <f:selectItem itemLabel="Private" itemValue="Private"/>
+                                <f:selectItem itemLabel="Commute" itemValue="Commute"/>
+                                <f:selectItem itemLabel="Business" itemValue="Business"/>
+                            </p:selectOneMenu>
+
+                            <h:outputLabel value="Annual Mileage (km):"/>
+                            <p:inputNumber id="annualMileage" value="#{insuranceWizardBean.request.annualMileage}"
+                                           decimalPlaces="0" required="true"
+                                           minValue="0" maxValue="200000"/>
+                        </h:panelGrid>
+                    </p:panel>
+                </p:tab>
+
+                <!-- Step 3: Location &amp; Parking -->
+                <p:tab id="locationDetails" title="Location">
+                    <p:panel header="📍 Location &amp; Parking">
+                        <h:panelGrid columns="2" columnClasses="label,value" styleClass="wizard-content">
+
+                            <h:outputLabel value="Registration Location:"/>
+                            <p:inputText id="location" value="#{insuranceWizardBean.request.registrationLocation}"
+                                         placeholder="City or Postal Code" required="true"/>
+
+                            <h:outputLabel value="Parking Type:"/>
+                            <p:selectOneMenu id="parking" value="#{insuranceWizardBean.request.parkingType}">
+                                <f:selectItem itemLabel="Select..." itemValue=""/>
+                                <f:selectItem itemLabel="Street" itemValue="Street"/>
+                                <f:selectItem itemLabel="Garage" itemValue="Garage"/>
+                                <f:selectItem itemLabel="Carport" itemValue="Carport"/>
+                            </p:selectOneMenu>
+                        </h:panelGrid>
+                    </p:panel>
+                </p:tab>
+
+                <!-- Step 4: Insurance Preferences -->
+                <p:tab id="insurancePrefs" title="Insurance Preferences">
+                    <p:panel header="🛡️ Insurance Options">
+                        <div class="wizard-content">
+                            <div class="form-group">
+                                <h:outputLabel value="Insurance Type:"/>
+                                <p:selectOneMenu id="insuranceType" value="#{insuranceWizardBean.request.insuranceType}"
+                                                 style="width: 100%; margin-top: 10px;">
+                                    <f:selectItem itemLabel="Select..." itemValue=""/>
+                                    <f:selectItem itemLabel="Liability Only (Haftpflicht)" itemValue="Liability"/>
+                                    <f:selectItem itemLabel="Partial Comprehensive (Teilkasko)" itemValue="Teilkasko"/>
+                                    <f:selectItem itemLabel="Full Comprehensive (Vollkasko)" itemValue="Vollkasko"/>
+                                </p:selectOneMenu>
+                            </div>
+
+                            <h:panelGrid columns="1" style="margin-top: 20px;">
+                                <p:selectBooleanCheckbox value="#{insuranceWizardBean.request.newPriceCompensation}"
+                                                         itemLabel="New Price Compensation (Neuwertentschädigung)"/>
+
+                                <p:selectBooleanCheckbox value="#{insuranceWizardBean.request.glassCoverage}"
+                                                         itemLabel="Glass Coverage (Glasversicherung)"/>
+
+                                <p:selectBooleanCheckbox value="#{insuranceWizardBean.request.roadsideAssistance}"
+                                                         itemLabel="Roadside Assistance (Schutzbriefservice)"/>
+                            </h:panelGrid>
+
+                            <p:commandButton value="Generate Estimate"
+                                             action="#{insuranceWizardBean.save}"
+                                             process="@form"
+                                             update="mainForm:resultPanel mainForm:messages"
+                                             oncomplete="PF('statusDialog').hide();"
+                                             onclick="PF('statusDialog').show();"
+                                             style="margin-top: 30px;"
+                                             icon="pi pi-check"/>
+                        </div>
+                    </p:panel>
+                </p:tab>
+
+            </p:wizard>
+
+            <!-- Loading Dialog -->
+            <p:dialog header="Generating Insurance Estimate"
+                      widgetVar="statusDialog"
+                      modal="true"
+                      draggable="false"
+                      closable="false"
+                      resizable="false"
+                      showEffect="fade"
+                      hideEffect="fade">
+                <div style="text-align: center; padding: 20px;">
+                    <i class="pi pi-spin pi-spinner" style="font-size: 3rem; color: #007bff;"></i>
+                    <p style="margin-top: 15px; font-size: 16px;">
+                        Analyzing your data and calculating insurance costs...<br/>
+                        <small style="color: #666;">This may take 5-10 seconds</small>
+                    </p>
+                </div>
+            </p:dialog>
+        </p:panel>
+
+        <!-- Results Panel -->
+        <p:outputPanel id="resultPanel">
+            <p:panel header="Insurance Estimate Result"
+                     style="margin: 20px;"
+                     rendered="#{insuranceWizardBean.completed}">
+
+                <div class="success-header">
+                    <h3 style="margin: 0;">
+                        <i class="pi pi-check-circle" style="font-size: 1.5rem;"></i>
+                        Your Insurance Estimate is Ready!
+                    </h3>
+                </div>
+
+                <div class="result-panel">
+                    <h:panelGrid columns="2" cellpadding="10" style="margin-bottom: 20px;">
+                        <h:outputText value="Vehicle:" style="font-weight: bold;"/>
+                        <h:outputText value="#{insuranceWizardBean.request.make} #{insuranceWizardBean.request.model} (#{insuranceWizardBean.request.year})"/>
+
+                        <h:outputText value="Insurance Type:" style="font-weight: bold;"/>
+                        <h:outputText value="#{insuranceWizardBean.request.insuranceType}"/>
+                    </h:panelGrid>
+
+                    <hr/>
+
+                    <h4>Cost Estimate:</h4>
+                    <p:scrollPanel style="width:100%; height:400px; border: 1px solid #ddd; padding: 15px; background: white;">
+                        <h:outputText value="#{insuranceWizardBean.formattedResponse}"
+                                      escape="false"
+                                      styleClass="gemini-response"/>
+                    </p:scrollPanel>
+
+                    <p:commandButton value="Start New Estimate"
+                                     action="#{insuranceWizardBean.startNew}"
+                                     update="mainForm"
+                                     style="margin-top: 20px;"
+                                     icon="pi pi-refresh"/>
+                </div>
+            </p:panel>
+        </p:outputPanel>
+
+    </h:form>
+
+</h:body>
+</html>
